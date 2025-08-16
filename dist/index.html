@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Netflix Clone</title>
+    <!-- Načítá Tailwind CSS přímo z CDN pro jednoduchost a rychlost -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Načítá Google Font 'Inter' pro moderní typografii -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      /* Základní styly pro tělo dokumentu - zajišťuje černé pozadí a barvu textu */
+      body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background-color: #000;
+        color: white;
+        overflow-x: hidden; /* Zamezí horizontálnímu skrolování */
+      }
+      /* Skrytí scrollbaru pro čistější vzhled, ale zachování funkcionality posouvání */
+      .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+      }
+      .scrollbar-hide {
+          -ms-overflow-style: none;  /* IE and Edge */
+          scrollbar-width: none;  /* Firefox */
+      }
+      /* Základní animace pro postupné zobrazení obsahu */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fadeIn {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      /* Animace pro tlačítko "Ano" */
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+      .animate-pulse-subtle {
+        animation: pulse 2s infinite ease-in-out;
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/index-04f658db.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Načítá hlavní JavaScriptový soubor vaší React aplikace -->
+    
+  </body>
+</html>

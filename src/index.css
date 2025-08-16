@@ -1,0 +1,13 @@
+   @tailwind base;
+    @tailwind components;
+    @tailwind utilities;
+
+    /* Zde mohou být vaše vlastní globální styly nebo fonty */
+    body {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif; /* Použijte Inter font */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
