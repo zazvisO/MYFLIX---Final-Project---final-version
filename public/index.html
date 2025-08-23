@@ -1,20 +1,513 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <title>Můj Netflix Klon</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyFlix Clone</title>
+    <!-- Tailwind CSS CDN for easy styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Apply Inter font to the entire body for a modern look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #141414; /* Dark Netflix-like background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top */
+            min-height: 100vh; /* Full viewport height */
+            padding: 2rem 1rem; /* Padding for mobile and desktop */
+            box-sizing: border-box;
+            color: #e5e5e5; /* Light text color */
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px; /* Wider container for more movies */
+            background-color: #1e1e1e; /* Slightly lighter dark background for content */
+            border-radius: 1.5rem; /* More pronounced rounded corners */
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.4), 0 5px 10px -5px rgba(0, 0, 0, 0.2); /* Deeper shadow */
+            padding: 2.5rem;
+        }
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* Responsive grid columns */
+            gap: 1.5rem; /* Space between movie cards */
+        }
+        .movie-card {
+            background-color: #2a2a2a; /* Darker card background */
+            border-radius: 0.75rem; /* Rounded corners for cards */
+            padding: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); /* Card shadow */
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; /* Smooth hover effect */
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .movie-card:hover {
+            transform: scale(1.05); /* Slightly enlarge on hover */
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5); /* Stronger shadow on hover */
+        }
+        .movie-card img {
+            width: 100%; /* Make image fill card width */
+            height: 250px; /* Fixed height for consistency */
+            object-fit: cover; /* Cover the area, cropping if necessary */
+            border-radius: 0.5rem; /* Rounded image corners */
+            margin-bottom: 0.75rem;
+        }
+        .movie-card h3 {
+            font-size: 1.125rem; /* Larger font for title */
+            font-weight: bold;
+            color: #ffffff; /* White title */
+            margin-bottom: 0.25rem;
+            white-space: nowrap; /* Prevent text wrapping */
+            overflow: hidden; /* Hide overflowed text */
+            text-overflow: ellipsis; /* Add ellipsis for overflow */
+            width: 100%; /* Ensure ellipsis works */
+        }
+        .movie-card p {
+            font-size: 0.875rem; /* Smaller font for year/genre */
+            color: #b3b3b3; /* Lighter gray for details */
+        }
+        /* Style for movie detail page */
+        .movie-detail {
+            background-color: #2a2a2a;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: center;
+            text-align: center;
+        }
+        .movie-detail img {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 1rem;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+        }
+        .movie-detail h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e5e5e5;
+        }
+        .movie-detail .genre-year {
+            font-size: 1.25rem;
+            color: #b3b3b3;
+        }
+        .movie-detail .description {
+            font-size: 1.125rem;
+            line-height: 1.7;
+            color: #d1d1d1;
+            max-width: 800px;
+        }
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .btn-primary {
+            background-color: #e50914; /* Netflix Red */
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #e50914c0; /* Slightly darker red */
+        }
+        .btn-secondary {
+            background-color: #4a4a4a; /* Dark gray */
+            color: #ffffff;
+        }
+        .btn-secondary:hover {
+            background-color: #6a6a6a;
+        }
+        /* Dropdown styles */
+        .genre-select {
+            background-color: #333;
+            color: #e5e5e5;
+            border: 1px solid #555;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            appearance: none; /* Remove default arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            cursor: pointer;
+        }
+        .genre-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #e50914; /* Netflix red ring on focus */
+        }
+
+        /* Trailer Modal Styles */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8); /* Black background with opacity */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #2a2a2a;
+            margin: auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+            text-align: center;
+        }
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: #e50914;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .trailer-placeholder {
+            width: 100%;
+            height: 450px; /* Standard video aspect ratio (16:9 for 800px width) */
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 1rem;
+            }
+            .movie-card img {
+                height: 200px;
+            }
+            .movie-detail {
+                padding: 1.5rem;
+            }
+            .movie-detail h2 {
+                font-size: 2rem;
+            }
+            .movie-detail .genre-year {
+                font-size: 1rem;
+            }
+            .movie-detail .description {
+                font-size: 0.95rem;
+            }
+            header {
+                flex-direction: column;
+                align-items: center;
+            }
+            header input, header select {
+                width: 100%; /* Full width on mobile */
+            }
+            .trailer-placeholder {
+                height: 250px; /* Adjust height for smaller screens */
+            }
+        }
+    </style>
 </head>
-<body class="bg-gray-900 text-white">
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div> <!-- Zde se renderuje vaše React aplikace -->
+<body class="bg-gray-900 p-8">
+    <div class="container flex flex-col items-center">
+        <!-- Header Section -->
+        <header class="w-full flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+            <h1 class="text-5xl font-extrabold text-red-600">MyFlix</h1>
+            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-2/3">
+                <input
+                    type="text"
+                    id="searchMoviesInput"
+                    placeholder="Hledat filmy..."
+                    class="flex-grow p-3 rounded-xl bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-600"
+                />
+                <select id="genreFilterSelect" class="genre-select p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600">
+                    <option value="">Všechny žánry</option>
+                    <!-- Žánry budou přidány JavaScriptem -->
+                </select>
+            </div>
+        </header>
+
+        <!-- Main Content Area (Dynamic: Movie List or Movie Detail) -->
+        <main id="contentArea" class="w-full">
+            <!-- Content will be dynamically loaded here by JavaScript -->
+        </main>
+
+        <!-- Trailer Modal (Hidden by default) -->
+        <div id="trailerModal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-button" id="closeTrailerModal">&times;</span>
+                <h3 class="text-xl font-bold mb-4">Přehrávání traileru</h3>
+                <div class="trailer-placeholder">
+                    Simulace traileru: Zde by se přehrávalo video!
+                    <br><br>
+                    (Pro skutečný trailer je potřeba URL z API, nebo ji definovat v lokálních datech)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const contentArea = document.getElementById('contentArea');
+        const searchMoviesInput = document.getElementById('searchMoviesInput');
+        const genreFilterSelect = document.getElementById('genreFilterSelect');
+        const trailerModal = document.getElementById('trailerModal');
+        const closeTrailerModalBtn = document.getElementById('closeTrailerModal');
+
+        // Global State Variables
+        let allMovies = []; // Stores all movies fetched from the API
+        let allGenres = []; // Stores all unique genres
+        let filteredMovies = []; // Stores movies after applying all filters
+        let currentPage = 'list'; // 'list' or 'detail'
+        let selectedMovie = null; // Stores the currently selected movie for detail view
+
+        // --- LOKÁLNÍ DATA FILMY ---
+        const localMoviesData = {
+            movies: [
+                { id: 1, title: 'Titanic', description: 'Romantické drama z roku 1997 o potopení lodi Titanic.', genre: 'Drama', year: 1997, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Titanic', trailerUrl: 'https://www.youtube.com/embed/rm7j-jN43rM' },
+                { id: 2, title: 'Avatar', description: 'Epické sci-fi dobrodružství Jamese Camerona z Pandory.', genre: 'Sci-Fi', year: 2009, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Avatar', trailerUrl: 'https://www.youtube.com/embed/5PSNL1qE6VY' },
+                { id: 3, title: 'Interstellar', description: 'Skupina průzkumníků cestuje skrz červí díru, aby zajistila přežití lidstva.', genre: 'Sci-Fi', year: 2014, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Interstellar', trailerUrl: 'https://www.youtube.com/embed/zSWdZVtXT7E' },
+                { id: 4, title: 'Pulp Fiction', description: 'Propletené příběhy z podsvětí Los Angeles.', genre: 'Krimi', year: 1994, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Pulp+Fiction', trailerUrl: 'https://www.youtube.com/embed/s75Q7vF0rM8' },
+                { id: 5, title: 'Forrest Gump', description: 'Příběh prostoduchého muže, který nevědomky ovlivňuje důležité historické události.', genre: 'Drama', year: 1994, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Forrest+Gump', trailerUrl: 'https://www.youtube.com/embed/bTfWj3G96q4' },
+                { id: 6, title: 'Matrix', description: 'Počítačový hacker Neo zjišťuje, že realita je simulace.', genre: 'Akční', year: 1999, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Matrix', trailerUrl: 'https://www.youtube.com/embed/vKQi3bBA1y8' },
+                { id: 7, title: 'Pán Prstenů: Společenstvo Prstenu', description: 'Mladý hobit zdědí mocný Prsten a vydá se na epickou cestu.', genre: 'Fantasy', year: 2001, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=LotR', trailerUrl: 'https://www.youtube.com/embed/V75dMMIW2B4' },
+                { id: 8, title: 'Počátek', description: 'Zloděj, který krade informace v mysli lidí prostřednictvím snů.', genre: 'Sci-Fi', year: 2010, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Inception', trailerUrl: 'https://www.youtube.com/embed/YoHD9XEInc0' },
+                { id: 9, title: 'Gladiátor', description: 'Římský generál je zrazen a usiluje o pomstu.', genre: 'Historický', year: 2000, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Gladiator', trailerUrl: 'https://www.youtube.com/embed/owK1Rg0Ie_8' },
+                { id: 10, title: 'Vykoupení z věznice Shawshank', description: 'Bankéř je nespravedlivě odsouzen za vraždu a odpykává si trest.', genre: 'Drama', year: 1994, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Shawshank', trailerUrl: 'https://www.youtube.com/embed/6hB3S9bzmOQ' },
+                { id: 11, title: 'Šílený Max: Zběsilá cesta', description: 'Žena se vzbouří proti tyranskému vládci ve postapokalyptické poušti.', genre: 'Akční', year: 2015, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Mad+Max', trailerUrl: 'https://www.youtube.com/embed/hEJnER-h0_U' },
+                { id: 12, title: 'Duna', description: 'Mladý šlechtic Paul Atreides musí bojovat o přežití své rodiny a budoucnost lidstva na pouštní planetě Arrakis.', genre: 'Sci-Fi', year: 2021, imageUrl: 'https://placehold.co/200x300/333333/ffffff?text=Duna', trailerUrl: 'https://www.youtube.com/embed/n9u6jQ1sW4M' }
+            ]
+            // Případně zde může být i pole žánrů, pokud ho tvůj Node.js server posílal.
+            // genres: ['Drama', 'Krimi', 'Akční', 'Fantasy', 'Sci-Fi', 'Historický']
+        };
+        // --- KONEC LOKÁLNÍCH DAT FILMY ---
+
+
+        /**
+         * Extracts unique genres from fetched movies and populates the genre filter dropdown.
+         */
+        function populateGenreFilter() {
+            genreFilterSelect.innerHTML = '<option value="">Všechny žánry</option>';
+
+            const uniqueGenres = new Set();
+            allMovies.forEach(movie => {
+                if (movie.genre) {
+                    uniqueGenres.add(movie.genre);
+                }
+            });
+            allGenres = Array.from(uniqueGenres).sort();
+
+            allGenres.forEach(genre => {
+                const option = document.createElement('option');
+                option.value = genre;
+                option.textContent = genre;
+                genreFilterSelect.appendChild(option);
+            });
+        }
+
+        /**
+         * Applies all active filters (genre and search term) to the movies list.
+         */
+        function applyFilters() {
+            let tempMovies = [...allMovies];
+
+            const selectedGenre = genreFilterSelect.value;
+            const searchTerm = searchMoviesInput.value.toLowerCase().trim();
+
+            if (selectedGenre) {
+                tempMovies = tempMovies.filter(movie => movie.genre === selectedGenre);
+            }
+
+            if (searchTerm) {
+                tempMovies = tempMovies.filter(movie =>
+                    (movie.title && movie.title.toLowerCase().includes(searchTerm)) ||
+                    (movie.description && movie.description.toLowerCase().includes(searchTerm)) ||
+                    (movie.genre && movie.genre.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            filteredMovies = tempMovies;
+            renderPage();
+        }
+
+        /**
+         * Načítá data filmů. Nyní z lokálních dat namísto API.
+         */
+        async function fetchMovies() {
+            // Nemáme žádné asynchronní volání ani načítání, takže můžeme rovnou zpracovat data.
+            // allMovies = localMoviesData.movies; // Pokud localMoviesData.movies vždy existuje
+            // Robustnější kontrola, pokud je struktura složitější:
+            if (localMoviesData && typeof localMoviesData === 'object' && localMoviesData.movies && Array.isArray(localMoviesData.movies)) {
+                allMovies = localMoviesData.movies;
+            } else if (Array.isArray(localMoviesData)) { // Pokud by localMoviesData bylo rovnou pole (méně pravděpodobné s tímto designem)
+                allMovies = localMoviesData;
+            } else {
+                console.error("Chyba: Lokální data nejsou ve očekávaném formátu pole filmů.");
+                contentArea.innerHTML = '<p class="text-center text-red-400 text-2xl mt-16">Chyba při načítání lokálních dat filmů.</p>';
+                return;
+            }
+
+            if (allMovies.length === 0) {
+                contentArea.innerHTML = '<p class="text-center text-gray-400 text-2xl mt-16">Nenalezeny žádné filmy v lokálních datech.</p>';
+            }
+
+            populateGenreFilter();
+            filteredMovies = [...allMovies];
+            renderPage();
+        }
+
+        /**
+         * Renders the list of movies.
+         * @param {Array} moviesToDisplay - Array of movies to render.
+         */
+        function renderMovieList(moviesToDisplay) {
+            contentArea.innerHTML = '';
+            const movieGrid = document.createElement('div');
+            movieGrid.className = 'movie-grid';
+
+            if (moviesToDisplay.length === 0) {
+                movieGrid.innerHTML = '<p class="text-center text-gray-400 text-xl col-span-full mt-8">Žádné výsledky pro vaše vyhledávání.</p>';
+            } else {
+                moviesToDisplay.forEach(movie => {
+                    const movieCard = document.createElement('div');
+                    movieCard.className = 'movie-card';
+                    const imageUrl = movie.imageUrl || `https://placehold.co/200x300/333333/ffffff?text=FILM+ID+${movie.id}`;
+                    movieCard.innerHTML = `
+                        <img src="${imageUrl}" alt="${movie.title} Plakát" onerror="this.onerror=null;this.src='https://placehold.co/200x300/333333/ffffff?text=Chyba+obrázku'">
+                        <h3>${movie.title}</h3>
+                        <p>${movie.year || 'Neznámý rok'} | ${movie.genre || 'Neznámý žánr'}</p>
+                    `;
+                    movieCard.addEventListener('click', () => showMovieDetail(movie));
+                    movieGrid.appendChild(movieCard);
+                });
+            }
+            contentArea.appendChild(movieGrid);
+        }
+
+        /**
+         * Renders the detail page for a single movie.
+         * @param {Object} movie - The movie object to display details for.
+         */
+        function renderMovieDetail(movie) {
+            contentArea.innerHTML = `
+                <div class="movie-detail animate-fade-in">
+                    <button id="backToListBtn" class="btn btn-secondary self-start mb-4">← Zpět na seznam</button>
+                    <img src="${movie.imageUrl || `https://placehold.co/400x600/333333/ffffff?text=DETAIL+FILMU+ID+${movie.id}`}" alt="${movie.title} Plakát" onerror="this.onerror=null;this.src='https://placehold.co/400x600/333333/ffffff?text=Chyba+obrázku'">
+                    <h2 class="text-center">${movie.title}</h2>
+                    <p class="genre-year">${movie.genre || 'Neznámý žánr'} | ${movie.year || 'Neznámý rok'}</p>
+                    <p class="description">${movie.description || 'Popis není k dispozici.'}</p>
+                    <button id="watchTrailerBtn" class="btn btn-primary mt-4">Přehrát trailer</button>
+                    <!-- Add more details if your API provides them -->
+                </div>
+            `;
+            document.getElementById('backToListBtn').addEventListener('click', showMovieList);
+            document.getElementById('watchTrailerBtn').addEventListener('click', () => showTrailer(movie.trailerUrl));
+        }
+
+        /**
+         * Shows the trailer modal.
+         * @param {string} trailerUrl - The URL of the trailer video (optional).
+         */
+        function showTrailer(trailerUrl) {
+            const trailerPlaceholder = trailerModal.querySelector('.trailer-placeholder');
+            if (trailerUrl) {
+                // Skutečné vložení YouTube iframe
+                trailerPlaceholder.innerHTML = `<iframe width="100%" height="450" src="${trailerUrl}?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            } else {
+                trailerPlaceholder.innerHTML = `
+                    <p class="text-lg">Simulace traileru: Zde by se přehrávalo video!</p>
+                    <p class="text-sm">(Trailer URL není k dispozici pro tento film v lokálních datech)</p>
+                    <br><br>
+                    (Pro skutečný trailer je potřeba URL definovat v lokálních datech pro každý film)
+                `;
+            }
+            trailerModal.classList.remove('hidden');
+        }
+
+        /**
+         * Hides the trailer modal.
+         */
+        function hideTrailer() {
+            trailerModal.classList.add('hidden');
+            const trailerPlaceholder = trailerModal.querySelector('.trailer-placeholder');
+            trailerPlaceholder.innerHTML = ''; // Clear placeholder content to stop video
+        }
+
+        /**
+         * Switches the view to the movie list.
+         */
+        function showMovieList() {
+            currentPage = 'list';
+            selectedMovie = null;
+            searchMoviesInput.value = '';
+            genreFilterSelect.value = '';
+            applyFilters();
+        }
+
+        /**
+         * Switches the view to the movie detail page.
+         * @param {Object} movie - The movie object to show.
+         */
+        function showMovieDetail(movie) {
+            currentPage = 'detail';
+            selectedMovie = movie;
+            renderPage();
+        }
+
+        /**
+         * Main render function that decides which view to show.
+         */
+        function renderPage() {
+            if (currentPage === 'list') {
+                renderMovieList(filteredMovies);
+            } else if (currentPage === 'detail' && selectedMovie) {
+                renderMovieDetail(selectedMovie);
+            }
+        }
+
+        // Event Listeners for filters
+        searchMoviesInput.addEventListener('input', applyFilters);
+        genreFilterSelect.addEventListener('change', applyFilters);
+
+        // Event Listener for closing trailer modal
+        closeTrailerModalBtn.addEventListener('click', hideTrailer);
+        trailerModal.addEventListener('click', (event) => {
+            if (event.target === trailerModal) {
+                hideTrailer();
+            }
+        });
+
+        // Initialize the app when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', fetchMovies);
+    </script>
 </body>
 </html>
